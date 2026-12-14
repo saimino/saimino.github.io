@@ -14,9 +14,17 @@ AI, 논문, 수학, 개발 공부를 기록한다.
 > [!topic]- LLM
 > - [[LLM/Attention Is All You Need (Attention Mechanism & Transformers)|Attention Is All You Need (Attention Mechanism & Transformers)]]
 > - [[LLM/Improving Language Understanding by Generative Pre-Training (GPT1)|Improving Language Understanding by Generative Pre-Training (GPT1)]]
+> - [[LLM/LLM Attention 구조|LLM Attention 구조]]
+> - [[LLM/LLM FFN 구조|LLM FFN 구조]]
 > - [[LLM/LLM Glossary|LLM Glossary]]
+> - [[LLM/LLM Long Context 학습 전략|LLM Long Context 학습 전략]]
+> - [[LLM/LLM MoE 라우팅 안정화|LLM MoE 라우팅 안정화]]
+> - [[LLM/LLM Normalization|LLM Normalization]]
+> - [[LLM/LLM Position Encoding|LLM Position Encoding]]
+> - [[LLM/LLM Scaling|LLM Scaling]]
 > - [[LLM/LLM Tech Stack|LLM Tech Stack]]
-> - [[LLM/Transformer to Qwen3 Architecture Evolution|Transformer to Qwen3 Architecture Evolution]]
+> - [[LLM/LLM 추론 최적화|LLM 추론 최적화]]
+> - [[LLM/Transformer to SOTA LLM Architecture Evolution|Transformer to SOTA LLM Architecture Evolution]]
 > - [[LLM/프로젝트 LLM과 RAG를 이용한 교내 생활 도움 AI 제작|프로젝트 LLM과 RAG를 이용한 교내 생활 도움 AI 제작]]
 
 > [!topic]- PEFT
