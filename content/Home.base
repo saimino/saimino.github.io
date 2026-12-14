@@ -51,16 +51,6 @@ views:
       - file.name
       - formula.folder
   - type: table
-    name: 주제별 노트
-    groupBy:
-      property: formula.folder
-      direction: ASC
-    order:
-      - file.name
-    sort:
-      - property: file.name
-        direction: ASC
-  - type: table
     name: 최근 수정
     order:
       - file.name

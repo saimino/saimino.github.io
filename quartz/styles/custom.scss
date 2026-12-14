@@ -129,3 +129,36 @@ article blockquote.transclude[data-url$=".base"] {
     display: none;
   }
 }
+
+// 홈의 주제별 노트: 접히는 콜아웃을 색과 아이콘 없는 토글 목록으로 보인다
+article blockquote.callout[data-callout="topic"] {
+  --color: var(--dark);
+  --border: var(--lightgray);
+  --bg: transparent;
+  border: none;
+  border-bottom: 1px solid var(--lightgray);
+  border-radius: 0;
+  background: none;
+  margin: 0;
+  padding: 0 0.25rem;
+
+  &:first-of-type {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--lightgray);
+  }
+
+  > .callout-title {
+    padding: 0.85rem 0;
+    font-weight: 600;
+    font-size: 1.05rem;
+    cursor: pointer;
+
+    .callout-icon {
+      display: none;
+    }
+  }
+
+  > .callout-content > ul {
+    margin: 0 0 0.9rem;
+  }
+}

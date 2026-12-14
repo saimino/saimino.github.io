@@ -3,7 +3,8 @@
 사용법: python3 scripts/sync_vault.py <볼트 경로> [--dry-run]
 
 - 올리는 노트는 Resource 폴더 안의 노트뿐이다. 사이트에서는 Resource 단계를 빼고 올린다.
-- 사이트 첫 화면 파일(index.md, 전체 글.base)은 볼트가 아니라 이 저장소의 site/ 폴더에 있다.
+- 사이트 첫 화면 파일(index.md, Home.base)은 볼트가 아니라 이 저장소의 site/ 폴더에 있다.
+  index.md의 TOPICS_MARK 줄은 주제별 노트 목록(접히는 콜아웃)으로 바뀐다. 주제 순서는 Resource의 sortspec.md를 따른다.
 - 그중 private 태그가 없는 노트(.md, .base, .canvas)를 올린다.
   태그는 frontmatter의 tags(목록이나 문자열)와 본문의 #private 둘 다 본다.
 - 이미지 같은 첨부 파일은 공개되는 노트가 실제로 쓰는 것만 올린다.
@@ -19,6 +20,7 @@ PRIVATE_TAG = "private"
 NOTE_EXTS = {".md", ".base", ".canvas"}
 # 볼트에서 "Resource" 또는 "3. Resource"처럼 번호가 붙은 Resource 폴더를 올린다
 PUBLISH_DIR_PATTERN = re.compile(r"(\d+\.\s*)?Resource")
+TOPICS_MARK = "{{주제별 노트}}"
 SITE = Path(__file__).resolve().parent.parent / "site"
 CONTENT = Path(__file__).resolve().parent.parent / "content"
 
@@ -61,6 +63,43 @@ def template_dir(vault):
     except (OSError, ValueError):
         folder = None
     return Path(folder.strip("/")) if folder else Path("Templates")
+
+
+def topic_order(resource):
+    """sortspec.md의 sorting-spec 순서. `...` 위는 앞에, 아래는 맨 뒤에 둔다."""
+    try:
+        text = (resource / "sortspec.md").read_text(encoding="utf-8")
+    except OSError:
+        return [], []
+    m = re.search(r"sorting-spec: \|\n((?:[ \t]+.*\n?)+)", text)
+    head, tail, cur = [], [], None
+    cur = head
+    for line in (m.group(1).splitlines() if m else []):
+        name = line.strip()
+        if not name or name.startswith("/"):
+            continue
+        if name == "...":
+            cur = tail
+            continue
+        cur.append(name)
+    return head, tail
+
+
+def topics_block(resource, notes):
+    """공개 노트를 주제 폴더별로 묶어 접히는 콜아웃으로 만든다."""
+    groups = {}
+    for _, rel in notes:
+        if rel.suffix == ".md" and len(rel.parts) > 2:
+            groups.setdefault(rel.parts[1], []).append(Path(*rel.parts[1:]).with_suffix(""))
+    head, tail = topic_order(resource)
+    rest = sorted((g for g in groups if g not in head + tail), key=str.casefold)
+    lines = []
+    for g in [g for g in head if g in groups] + rest + [g for g in tail if g in groups]:
+        lines.append(f"> [!topic]- {g}")
+        for path in sorted(groups[g], key=lambda q: q.name.casefold()):
+            lines.append(f"> - [[{path.as_posix()}|{path.name}]]")
+        lines.append("")
+    return "\n".join(lines).rstrip("\n")
 
 
 def walk(vault):
@@ -125,11 +164,16 @@ def main():
             print(f"  공개: {k} {v}개")
         return
 
+    resource = vault / notes[0][1].parts[0] if notes else vault
     shutil.rmtree(CONTENT, ignore_errors=True)
     for p, rel in targets + assets:
         dest = CONTENT / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(p, dest)
+        if p == SITE / "index.md":
+            text = p.read_text(encoding="utf-8")
+            dest.write_text(text.replace(TOPICS_MARK, topics_block(resource, notes)), encoding="utf-8")
+        else:
+            shutil.copy2(p, dest)
 
 
 if __name__ == "__main__":
