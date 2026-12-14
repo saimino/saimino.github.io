@@ -135,8 +135,8 @@ plugins:
       title: 카테고리
       folderClickBehavior: collapse
       folderDefaultState: collapsed
-      # 주제 폴더는 볼트 3. Resource/sortspec.md와 같은 순서로 둔다
-      sortFn: '(a, b) => { const order = ["machine-learning", "llm", "peft", "vlm", "quantization", "math", "other"]; if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1; if (a.isFolder) { const i = order.indexOf(a.slugSegment), j = order.indexOf(b.slugSegment); if (i !== j) return (i === -1 ? 99 : i) - (j === -1 ? 99 : j); } return a.displayName.localeCompare(b.displayName, undefined, { numeric: true, sensitivity: "base" }); }'
+      # scripts/sync_vault.py가 볼트 sortspec.md들의 폴더 순서로 이 줄을 다시 쓴다
+      sortFn: '(a, b) => { const r = {"quantization": 0, "multimodal-generation": 1, "transformer": 0, "vlm": 1, "math": 0, "일반-ml": 1, "어드벤스드-기술": 2, "latest-models": 3, "other": 1000, "project": 0, "study": 1}; if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1; if (a.isFolder) { const i = r[a.slugSegment] ?? 500, j = r[b.slugSegment] ?? 500; if (i !== j) return i - j; } return a.displayName.localeCompare(b.displayName, undefined, { numeric: true, sensitivity: "base" }); }'
     layout:
       position: left
       priority: 50

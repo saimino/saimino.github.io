@@ -1,6 +1,0 @@
----
-tags:
-  - type/concept
-  - math
----
-

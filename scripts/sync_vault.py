@@ -4,7 +4,8 @@
 
 - 올리는 노트는 Resource 폴더 안의 노트뿐이다. 사이트에서는 Resource 단계를 빼고 올린다.
 - 사이트 첫 화면 파일(index.md, Home.base)은 볼트가 아니라 이 저장소의 site/ 폴더에 있다.
-  index.md의 TOPICS_MARK 줄은 주제별 노트 목록(접히는 콜아웃)으로 바뀐다. 주제 순서는 Resource의 sortspec.md를 따른다.
+  index.md의 TOPICS_MARK 줄은 노트 목록으로 바뀐다. 최상위 폴더는 제목, 그 아래 폴더부터는 접히는 콜아웃이다.
+- 폴더 순서는 각 폴더의 sortspec.md를 따르고, 같은 순서를 quartz.config.yaml의 탐색기 sortFn에도 써 넣는다.
 - 그중 private 태그가 없는 노트(.md, .base, .canvas)를 올린다.
   태그는 frontmatter의 tags(목록이나 문자열)와 본문의 #private 둘 다 본다.
 - 이미지 같은 첨부 파일은 공개되는 노트가 실제로 쓰는 것만 올린다.
@@ -65,14 +66,14 @@ def template_dir(vault):
     return Path(folder.strip("/")) if folder else Path("Templates")
 
 
-def topic_order(resource):
-    """sortspec.md의 sorting-spec 순서. `...` 위는 앞에, 아래는 맨 뒤에 둔다."""
+def topic_order(folder):
+    """folder/sortspec.md의 sorting-spec 순서. `...` 위는 앞에, 아래는 맨 뒤에 둔다."""
     try:
-        text = (resource / "sortspec.md").read_text(encoding="utf-8")
+        text = (folder / "sortspec.md").read_text(encoding="utf-8")
     except OSError:
         return [], []
     m = re.search(r"sorting-spec: \|\n((?:[ \t]+.*\n?)+)", text)
-    head, tail, cur = [], [], None
+    head, tail = [], []
     cur = head
     for line in (m.group(1).splitlines() if m else []):
         name = line.strip()
@@ -85,21 +86,87 @@ def topic_order(resource):
     return head, tail
 
 
-def topics_block(resource, notes):
-    """공개 노트를 주제 폴더별로 묶어 접히는 콜아웃으로 만든다."""
-    groups = {}
+def ordered(names, folder):
+    """sortspec 순서대로 앞, 나머지는 이름순, `...` 아래 이름은 맨 뒤."""
+    head, tail = topic_order(folder)
+    rest = sorted((n for n in names if n not in head + tail), key=str.casefold)
+    return [n for n in head if n in names] + rest + [n for n in tail if n in names]
+
+
+def note_tree(notes):
+    """공개 노트를 Resource 아래 폴더 구조의 트리로 만든다. 폴더는 dict, 노트는 "" 키의 목록."""
+    tree = {}
     for _, rel in notes:
-        if rel.suffix == ".md" and len(rel.parts) > 2:
-            groups.setdefault(rel.parts[1], []).append(Path(*rel.parts[1:]).with_suffix(""))
-    head, tail = topic_order(resource)
-    rest = sorted((g for g in groups if g not in head + tail), key=str.casefold)
-    lines = []
-    for g in [g for g in head if g in groups] + rest + [g for g in tail if g in groups]:
-        lines.append(f"> [!topic]- {g}")
-        for path in sorted(groups[g], key=lambda q: q.name.casefold()):
-            lines.append(f"> - [[{path.as_posix()}|{path.name}]]")
-        lines.append("")
-    return "\n".join(lines).rstrip("\n")
+        if rel.suffix != ".md" or len(rel.parts) < 2:
+            continue
+        node = tree
+        for part in rel.parts[1:-1]:
+            node = node.setdefault(part, {})
+        node.setdefault("", []).append(Path(*rel.parts[1:]).with_suffix(""))
+    return tree
+
+
+def topics_block(resource, notes):
+    """첫 화면 목록. 최상위 폴더는 제목으로, 그 아래 폴더부터는 접히는 콜아웃으로 만든다."""
+    def links(paths, prefix):
+        return [f"{prefix}- [[{q.as_posix()}|{q.name}]]" for q in sorted(paths, key=lambda q: q.name.casefold())]
+
+    def toggle(name, node, folder, depth):
+        prefix = "> " * depth
+        lines = [f"{prefix}[!topic]- {name}"]
+        for sub in ordered([k for k in node if k], folder):
+            lines += [prefix.rstrip()] + toggle(sub, node[sub], folder / sub, depth + 1)
+        if node.get(""):
+            if len(lines) > 1:
+                lines.append(prefix.rstrip())
+            lines += links(node[""], prefix)
+        return lines
+
+    tree = note_tree(notes)
+    out = []
+    for top in ordered([k for k in tree if k], resource):
+        node, folder = tree[top], resource / top
+        out.append(f"## {top}")
+        out.append("")
+        for sub in ordered([k for k in node if k], folder):
+            out += toggle(sub, node[sub], folder / sub, 1)
+            out.append("")
+        if node.get(""):
+            out += links(node[""], "")
+            out.append("")
+    return "\n".join(out).rstrip("\n")
+
+
+def slug_segment(name):
+    return re.sub(r"\s+", "-", name.strip()).lower()
+
+
+def explorer_sort_fn(resource):
+    """왼쪽 탐색기의 폴더 순서를 sortspec.md들에서 만든다. 형제끼리만 비교되므로 이름별 순위 하나로 충분하다."""
+    rank = {}
+    for spec in sorted(resource.rglob("sortspec.md")):
+        head, tail = topic_order(spec.parent)
+        for i, name in enumerate(head):
+            rank.setdefault(slug_segment(name), i)
+        for i, name in enumerate(tail):
+            rank.setdefault(slug_segment(name), 1000 + i)
+    order = json.dumps(rank, ensure_ascii=False)
+    return (
+        "(a, b) => { const r = " + order + "; "
+        "if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1; "
+        "if (a.isFolder) { const i = r[a.slugSegment] ?? 500, j = r[b.slugSegment] ?? 500; if (i !== j) return i - j; } "
+        "return a.displayName.localeCompare(b.displayName, undefined, { numeric: true, sensitivity: \"base\" }); }"
+    )
+
+
+def write_explorer_order(resource):
+    """quartz.config.yaml의 explorer sortFn 줄을 sortspec 순서로 바꾼다."""
+    cfg = CONTENT.parent / "quartz.config.yaml"
+    text = cfg.read_text(encoding="utf-8")
+    fn = explorer_sort_fn(resource).replace("'", "''")
+    new = re.sub(r"^(\s*sortFn: ).*$", lambda m: m.group(1) + "'" + fn + "'", text, count=1, flags=re.M)
+    if new != text:
+        cfg.write_text(new, encoding="utf-8")
 
 
 def walk(vault):
@@ -174,6 +241,7 @@ def main():
             dest.write_text(text.replace(TOPICS_MARK, topics_block(resource, notes)), encoding="utf-8")
         else:
             shutil.copy2(p, dest)
+    write_explorer_order(resource)
 
 
 if __name__ == "__main__":

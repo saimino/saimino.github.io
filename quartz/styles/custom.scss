@@ -130,7 +130,7 @@ article blockquote.transclude[data-url$=".base"] {
   }
 }
 
-// 홈의 주제별 노트: 접히는 콜아웃을 색과 아이콘 없는 토글 목록으로 보인다
+// 홈의 폴더 목록: 접히는 콜아웃을 색과 아이콘 없는 토글 목록으로 보인다
 article blockquote.callout[data-callout="topic"] {
   --color: var(--dark);
   --border: var(--lightgray);
@@ -141,11 +141,6 @@ article blockquote.callout[data-callout="topic"] {
   background: none;
   margin: 0;
   padding: 0 0.25rem;
-
-  &:first-of-type {
-    margin-top: 1.5rem;
-    border-top: 1px solid var(--lightgray);
-  }
 
   > .callout-title {
     padding: 0.85rem 0;
@@ -161,4 +156,14 @@ article blockquote.callout[data-callout="topic"] {
   > .callout-content > ul {
     margin: 0 0 0.9rem;
   }
+}
+
+// 최상위 폴더 제목 바로 아래 첫 토글에 윗줄
+article h2 + blockquote.callout[data-callout="topic"] {
+  border-top: 1px solid var(--lightgray);
+}
+
+// 폴더 안의 하위 폴더 토글은 들여 쓴다
+article blockquote.callout[data-callout="topic"] blockquote.callout[data-callout="topic"] {
+  margin-left: 1rem;
 }
