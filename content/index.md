@@ -107,5 +107,3 @@ AI, 논문, 수학, 개발 공부를 기록한다.
 > - [[Study/Other/알고리즘 공부 - 프로그래머스|알고리즘 공부 - 프로그래머스]]
 > - [[Study/Other/장고 url import할 때 오류 (from django.conf.urls import url)|장고 url import할 때 오류 (from django.conf.urls import url)]]
 > - [[Study/Other/파일 입출력 연습 + a|파일 입출력 연습 + a]]
-
-![[Home.base]]

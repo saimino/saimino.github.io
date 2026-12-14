@@ -3,7 +3,7 @@
 사용법: python3 scripts/sync_vault.py <볼트 경로> [--dry-run]
 
 - 올리는 노트는 Resource 폴더 안의 노트뿐이다. 사이트에서는 Resource 단계를 빼고 올린다.
-- 사이트 첫 화면 파일(index.md, Home.base)은 볼트가 아니라 이 저장소의 site/ 폴더에 있다.
+- 사이트 첫 화면 파일(index.md)은 볼트가 아니라 이 저장소의 site/ 폴더에 있다.
   index.md의 TOPICS_MARK 줄은 노트 목록으로 바뀐다. 최상위 폴더는 제목, 그 아래 폴더부터는 접히는 콜아웃이다.
 - 폴더 순서는 각 폴더의 sortspec.md를 따르고, 같은 순서를 quartz.config.yaml의 탐색기 sortFn에도 써 넣는다.
 - 그중 private 태그가 없는 노트(.md, .base, .canvas)를 올린다.

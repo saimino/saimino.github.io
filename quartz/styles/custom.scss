@@ -65,69 +65,9 @@ a.internal {
   }
 }
 
-// 홈: 날짜와 글 개수 숨기기
-body[data-slug="index"] .content-meta,
-.bases-view-meta {
+// 홈: 날짜 숨기기
+body[data-slug="index"] .content-meta {
   display: none;
-}
-
-// 글 목록 (전체 글.base 리스트 뷰)
-.bases-list-wrapper {
-  margin-top: 1.5rem;
-
-  .bases-list-item {
-    border-bottom: 1px solid var(--lightgray);
-  }
-
-  .bases-list-item-properties {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1.5rem;
-    padding: 0.85rem 0.25rem;
-  }
-
-  .bases-list-property:first-child {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .list-bullet,
-  .bases-list-separator {
-    display: none;
-  }
-
-  a.internal {
-    color: var(--dark);
-    font-weight: 600;
-    font-size: 1.02rem;
-
-    &:hover {
-      color: var(--secondary);
-    }
-  }
-
-  .bases-text {
-    color: var(--gray);
-    font-size: 0.85rem;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-// 홈에 끼워 넣은 Home.base: 인용 카드 모양과 제목, 원본 링크를 숨긴다
-article blockquote.transclude[data-url$=".base"] {
-  background: none;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  margin: 1.5rem 0 0;
-
-  > h1,
-  > .transclude-src {
-    display: none;
-  }
 }
 
 // 홈의 폴더 목록: 접히는 콜아웃을 색과 아이콘 없는 토글 목록으로 보인다
