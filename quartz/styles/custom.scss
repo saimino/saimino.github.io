@@ -136,14 +136,13 @@ article blockquote.callout[data-callout="topic"] {
   --border: var(--lightgray);
   --bg: transparent;
   border: none;
-  border-bottom: 1px solid var(--lightgray);
   border-radius: 0;
   background: none;
   margin: 0;
   padding: 0 0.25rem;
 
   > .callout-title {
-    padding: 0.85rem 0;
+    padding: 0.55rem 0;
     font-weight: 600;
     font-size: 1.05rem;
     cursor: pointer;
@@ -153,12 +152,19 @@ article blockquote.callout[data-callout="topic"] {
     }
   }
 
+  // 접힌 상태에서 목록 여백이 새어 나오지 않게 여백은 목록 안쪽(마지막 항목)에 둔다
   > .callout-content > ul {
-    margin: 0 0 0.9rem;
+    margin: 0;
+    min-height: 0;
+    overflow: hidden;
+
+    > li:last-child {
+      margin-bottom: 0.6rem;
+    }
   }
 }
 
-// 최상위 폴더 제목 바로 아래 첫 토글에 윗줄
+// 구분선은 최상위 폴더 제목(Project, Study) 바로 아래에만 둔다
 article h2 + blockquote.callout[data-callout="topic"] {
   border-top: 1px solid var(--lightgray);
 }
